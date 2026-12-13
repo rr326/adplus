@@ -3,7 +3,7 @@ import atexit
 import json
 
 from appdaemon.plugins.mqtt.mqttapi import Mqtt
-from appdaemon.utils import sync_decorator
+from appdaemon.utils.threading import sync_decorator
 
 from .ll_notify import LLNotifyMixin
 from .logbook import LoggingMixin

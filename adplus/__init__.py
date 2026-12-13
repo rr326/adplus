@@ -53,8 +53,10 @@ from .utils import ConfigException  # noqa
 This is because Appdaemon takes care of reloading apps that change, 
 but does not know to reload changes to supporting code.
 """
+# Only our own submodules: reloading stdlib ones (logging) re-resolves them via
+# sys.path, where AppDaemon 4.5.16 puts its own logging.py first.
 for module in globals().copy().values():
-    if isinstance(module, types.ModuleType):
+    if isinstance(module, types.ModuleType) and module.__name__.startswith(f"{__name__}."):
         importlib.reload(module)
 
 #

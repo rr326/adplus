@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from appdaemon.utils import sync_decorator
+from appdaemon.utils.threading import sync_decorator
 
 
 class _Loggable(Protocol):
