@@ -1,6 +1,25 @@
+import time
+
 import cerberus
 
 from adplus.utils import ConfigException
+
+STATE_TIMEOUT = 60  # seconds
+
+
+def wait_for_hass_state(adapi, timeout=STATE_TIMEOUT, sleep=time.sleep) -> bool:
+    """AppDaemon can start apps before it has copied HA's state. Wait for the copy.
+
+    get_plugin_config() is empty until then.
+    Temporary: delete once AppDaemon itself waits for the state.
+    """
+    deadline = time.monotonic() + timeout
+    # Once AppDaemon is stopping, each AppDaemon call can block for a minute.
+    while time.monotonic() < deadline and not adapi.AD.stopping:
+        if adapi.get_plugin_config(namespace="default"):
+            return True
+        sleep(0.1)
+    return False
 
 
 def normalized_args(self, schema, data, debug=False):
@@ -12,6 +31,9 @@ def normalized_args(self, schema, data, debug=False):
     """
     appname = self.__class__.__name__
     adapi = self.get_ad_api()
+
+    if not wait_for_hass_state(adapi):
+        self.error(f"{appname}: HA state not loaded. Starting without it.")
 
     class CustomValidator(cerberus.Validator):
         def _check_with_validate_entity(self, field: str, entity_id: str) -> None:
