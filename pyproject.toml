@@ -11,8 +11,9 @@ authors = [
    {name= "Ross Rosen", email= "rrosen326@gmail.com"}
 ]
 requires-python = ">=3.8.0"
+# No appdaemon here: its container upgrades every dependency at startup, which
+# would override the version pinned in docker-compose.yaml.
 dependencies = [
-    "appdaemon", 
     "cerberus"
 ]
 
